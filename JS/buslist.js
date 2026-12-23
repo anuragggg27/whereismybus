@@ -10,20 +10,29 @@ console.log("To:", to);
 
 const container = document.querySelector(".container");
 
-let sampleBuses = [];
-if (typeof ROUTES !== 'undefined') {
-  sampleBuses = Object.keys(ROUTES).map(busId => {
-    return {
-      id: busId,
-      route: ROUTES[busId].stops.map(stop => stop.name),
-      schedule: ROUTES[busId].schedule,
-      status: "estimated",
-      active: true
-    };
-  });
-} else {
-  console.warn("ROUTES is not defined. Please include routes.js");
-}
+const sampleBuses = [
+  {
+    id: "Palwal–Chandigarh ",
+    route: ["Palwal", "Ambala", "Chandigarh"],
+    schedule: ["08:30", "12:00", "16:30"],
+    status: "estimated",
+    active: true
+  },
+  {
+    id: "Yamunanagar–Kurukshetra ",
+    route: ["Yamunanagar", "Shahbad", "Kurukshetra"],
+    schedule: ["10:15", "13:45", "14:10"],
+    status: "estimated",
+    active: true
+  },
+  {
+    id: "Jaipur–Delhi ",
+    route: ["Jaipur", "Alwar", "Gurugram", "Delhi"],
+    schedule: ["07:00", "11:20", "15:40", "19:00"],
+    status: "estimated",
+    active: true
+  }
+];
 
 const liveListeners = {};
 const lastUpdateMap = {};
@@ -54,11 +63,38 @@ if (!from || !to) {
     `;
   }, 10000);
 
-  // Always use sampleBuses as the source of truth for routes
-  // Firebase can be used later for live location tracking (liveLocation node)
-  clearTimeout(timeout);
-  console.log("Using sampleBuses as the source of truth for all routes");
-  filterAndDisplayBuses(sampleBuses);
+  // Fetch real buses from Firebase's "buses" node. Fall back to
+  // sampleBuses only if Firebase has nothing there yet (e.g. during
+  // initial setup) or the request fails outright.
+  db.ref('buses').once('value')
+    .then((snapshot) => {
+      clearTimeout(timeout);
+
+      const data = snapshot.val();
+      let buses;
+
+      if (data) {
+        // Firebase stores this as an object keyed by push-id, not an
+        // array — normalize it, and keep each bus's own key as its id
+        // if the record itself doesn't set one.
+        buses = Object.entries(data).map(([key, bus]) => ({
+          id: bus.id || key,
+          ...bus
+        }));
+        console.log(`Loaded ${buses.length} bus(es) from Firebase`);
+      } else {
+        console.warn('No buses found in Firebase — falling back to sampleBuses');
+        buses = sampleBuses;
+      }
+
+      filterAndDisplayBuses(buses);
+    })
+    .catch((error) => {
+      clearTimeout(timeout);
+      console.error('Failed to load buses from Firebase:', error);
+      console.warn('Falling back to sampleBuses');
+      filterAndDisplayBuses(sampleBuses);
+    });
 }
 
 function calculateVariance(values) {
@@ -327,7 +363,7 @@ function trackBus(id) {
   window.location.href = "/HTML/track.html?bus=" + encodeURIComponent(id);
 }
 
-// Later: redirect to map page
+  // Later: redirect to map page
 
 window.addEventListener('beforeunload', () => {
   Object.values(liveListeners).forEach(({ ref, callback }) => {
@@ -386,4 +422,3 @@ function getOrCreateBusKey(busId) {
 function getBusKey(busId) {
   return busIdToKey.get(busId);
 }
-

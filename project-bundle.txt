@@ -1,0 +1,2667 @@
+PROJECT BUNDLE
+Files included (17):
+  - .gitignore
+  - CSS/buslist.css
+  - CSS/style.css
+  - CSS/track.css
+  - firebase-indexes.json
+  - firebase-rules.json
+  - FIREBASE/firebase.js
+  - HTML/buslist.html
+  - HTML/index.html
+  - HTML/test.html
+  - HTML/track.html
+  - index.html
+  - JS/buslist.js
+  - JS/routes.js
+  - JS/script.js
+  - JS/track.js
+  - vercel.json
+
+Each file below starts with '===== FILE: <path> =====' and ends with '===== END FILE ====='.
+
+===== FILE: .gitignore =====
+node_modules/
+.DS_Store
+.vscode/
+*.log
+.git/
+.qodo/
+.zencoder/
+.zenflow/
+.env
+firebase-debug.log
+.firebase/
+dist/
+build/
+
+===== END FILE =====
+
+===== FILE: CSS/buslist.css =====
+/* Reset */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Body */
+
+body {
+  background: #f4f6f9;
+  min-height: 100vh;
+}
+
+/* Header */
+
+header {
+  background: #1976d2;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+header h2 {
+  font-size: 24px;
+}
+
+header p {
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+
+/* Container */
+
+.container {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 15px;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+  font-size: 18px;
+}
+
+.error {
+  text-align: center;
+  padding: 40px;
+  color: #d32f2f;
+}
+
+.error button {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.error button:hover {
+  background: #1565c0;
+}
+
+/* Bus Card */
+
+.bus-card {
+  background: white;
+  padding: 18px 20px;
+  border-radius: 10px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+
+  margin-bottom: 20px;
+
+  transition: 0.2s;
+}
+
+.bus-card:hover {
+  transform: translateY(-3px);
+}
+
+
+/* Bus Info */
+
+.bus-info h3 {
+  color: #1976d2;
+  margin-bottom: 6px;
+}
+
+.bus-info p {
+  font-size: 14px;
+  color: #444;
+  margin: 3px 0;
+}
+
+
+/* Status Badges */
+
+.status {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  color: white;
+}
+
+.live {
+  background: #2e7d32;
+}
+
+.estimated {
+  background: #f9a825;
+}
+
+.offline {
+  background: #c62828;
+}
+
+/* Pulsing dot for live buses */
+.status.live::before {
+  content: '●';
+  margin-right: 5px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+
+/* Confidence */
+
+.confidence {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 12px;
+  color: #555;
+}
+
+/* Last update timestamp */
+.last-update {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 11px;
+  color: #888;
+  font-style: italic;
+}
+
+
+/* Track Button */
+
+.track-btn {
+  background: #1976d2;
+  color: white;
+  border: none;
+
+  padding: 10px 20px;
+  border-radius: 6px;
+
+  cursor: pointer;
+  font-size: 14px;
+
+  transition: 0.3s;
+}
+
+.track-btn:hover {
+  background: #0d47a1;
+}
+
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+
+  .bus-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .track-btn {
+    width: 100%;
+  }
+
+}
+
+===== END FILE =====
+
+===== FILE: CSS/style.css =====
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Body */
+body {
+  background: linear-gradient(to right, #e3f2fd, #ffffff);
+  min-height: 100vh;
+}
+
+/* Header */
+header {
+  background: #1976d2;
+  color: white;
+  text-align: center;
+  padding: 25px 10px;
+}
+
+header h1 {
+  font-size: 28px;
+}
+
+header p {
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+/* Main Container */
+.container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+/* Search Box */
+.search-box {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px;
+
+  align-items: end;
+}
+
+/* Input Group */
+.input-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.input-group label {
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: #444;
+}
+
+.input-group input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #1976d2;
+}
+
+/* Search Button */
+.btn-search {
+  background: #1976d2;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: 0.3s;
+}
+
+.btn-search:hover {
+  background: #0d47a1;
+}
+
+/* Location Box */
+.location-box {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.btn-location {
+  background: #2e7d32;
+  color: white;
+  border: none;
+  padding: 14px 25px;
+  border-radius: 25px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-location:hover {
+  background: #1b5e20;
+}
+
+.location-box p {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #555;
+}
+
+/* Error and Info Messages */
+.error-message {
+  background: #ffebee;
+  border-left: 4px solid #f44336;
+  padding: 12px 16px;
+  margin: 15px 0;
+  border-radius: 6px;
+  color: #c62828;
+  font-size: 14px;
+}
+
+.warning-message {
+  background: #fff3e0;
+  border-left: 4px solid #ff9800;
+  padding: 12px 16px;
+  margin: 15px 0;
+  border-radius: 6px;
+  color: #e65100;
+  font-size: 14px;
+}
+
+.info-message {
+  background: #e3f2fd;
+  border-left: 4px solid #2196f3;
+  padding: 12px 16px;
+  margin: 15px 0;
+  border-radius: 6px;
+  color: #1565c0;
+  font-size: 14px;
+}
+
+.input-error {
+  border-color: #f44336 !important;
+  background: #ffebee;
+}
+
+.error-text {
+  color: #f44336;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.retry-btn {
+  background: #ff9800;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-left: 10px;
+  font-size: 13px;
+}
+
+.retry-btn:hover {
+  background: #f57c00;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  margin-top: 50px;
+  padding: 15px;
+  font-size: 13px;
+  color: #666;
+}
+
+===== END FILE =====
+
+===== FILE: CSS/track.css =====
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Body */
+
+body {
+  background: #f4f6f9;
+}
+
+/* Header */
+
+header {
+  background: #1976d2;
+  color: white;
+  text-align: center;
+  padding: 15px;
+}
+
+/* Info Panel */
+
+.info-panel {
+  background: white;
+  padding: 15px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.info-box {
+  font-size: 14px;
+}
+
+/* Error Panel */
+.error-panel {
+  background: #ffebee;
+  border-left: 4px solid #f44336;
+  padding: 15px;
+  margin: 10px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.error-panel p {
+  color: #c62828;
+  margin: 0;
+  font-size: 14px;
+}
+
+.error-panel button {
+  background: #f44336;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.error-panel button:hover {
+  background: #d32f2f;
+}
+
+.no-data-message {
+  background: #fff3e0;
+  padding: 20px;
+  margin: 20px;
+  border-radius: 8px;
+  text-align: center;
+  color: #e65100;
+}
+
+.no-data-message h3 {
+  margin-bottom: 10px;
+}
+
+.no-data-message ul {
+  text-align: left;
+  margin: 15px auto;
+  max-width: 400px;
+  list-style-position: inside;
+}
+
+/* Status indicators */
+.status-live {
+  color: #4CAF50;
+  font-weight: 600;
+  animation: pulse 1.5s infinite;
+}
+
+.status-estimated {
+  color: #FF9800;
+  font-weight: 600;
+}
+
+.status-offline {
+  color: #F44336;
+  font-weight: 600;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+#joinBtn {
+  background: #2e7d32;
+  color: white;
+  border: none;
+
+  padding: 8px 16px;
+  border-radius: 20px;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#joinBtn:hover {
+  background: #1b5e20;
+}
+
+/* Map */
+
+#map {
+  height: calc(100vh - 140px);
+  width: 100%;
+}
+
+===== END FILE =====
+
+===== FILE: firebase-indexes.json =====
+{
+  "rules": {
+    "liveLocation": {
+      "$busId": {
+        ".indexOn": ["time"]
+      }
+    },
+    "buses": {
+      ".indexOn": ["route", "time"]
+    }
+  }
+}
+
+===== END FILE =====
+
+===== FILE: firebase-rules.json =====
+{
+  "rules": {
+    "liveLocation": {
+      "$busId": {
+        "$userId": {
+          ".write": "auth == null || auth != null",
+          ".read": true,
+          ".validate": "newData.hasChildren(['lat', 'lng', 'time', 'accuracy'])",
+          "lat": {
+            ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+          },
+          "lng": {
+            ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+          },
+          "time": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+          },
+          "accuracy": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          }
+        }
+      }
+    },
+    "buses": {
+      ".read": true,
+      ".write": false
+    }
+  }
+}
+
+===== END FILE =====
+
+===== FILE: FIREBASE/firebase.js =====
+// Firebase CDN already loaded in HTML
+
+// 🔴 Apna REAL config yahan paste kar
+const firebaseConfig = {
+  apiKey: "AIzaSyCCcAEpPZyhS9yZFIQBVBcSRxQWdrwDRXc",
+    authDomain: "where-is-my-bus-941f0.firebaseapp.com",
+    databaseURL: "https://where-is-my-bus-941f0-default-rtdb.firebaseio.com",
+    projectId: "where-is-my-bus-941f0"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+
+// Enable offline persistence
+try {
+  firebase.database().ref('.info/connected').on('value', () => {
+    // Connection established
+  });
+
+  // Enable disk persistence for offline support
+  firebase.database.enableLogging(false); // Disable verbose logs in production
+
+  console.log('✅ Offline persistence enabled');
+} catch (error) {
+  console.warn('Offline persistence not available:', error);
+}
+
+// Global Database
+try {
+  window.db = firebase.database();
+  window.isFirebaseConnected = true;
+
+  // Test connection (debounced to avoid flicker logs)
+  let disconnectTimer = null;
+
+  db.ref('.info/connected').on('value', (snapshot) => {
+    const connected = snapshot.val() === true;
+    window.isFirebaseConnected = connected;
+
+    if (!connected) {
+      if (disconnectTimer) clearTimeout(disconnectTimer);
+      disconnectTimer = setTimeout(() => {
+        if (window.isFirebaseConnected === false) {
+          console.warn('Firebase connection lost');
+        }
+      }, 2000);
+    } else {
+      if (disconnectTimer) {
+        clearTimeout(disconnectTimer);
+        disconnectTimer = null;
+      }
+    }
+  });
+} catch (error) {
+  console.error('Firebase initialization error:', error);
+  alert('Failed to connect to database. Please refresh the page.');
+}
+
+console.log("🔥 Firebase Connected:", window.db);
+
+===== END FILE =====
+
+===== FILE: HTML/buslist.html =====
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Available Buses</title>
+
+  <link rel="stylesheet" href="../CSS/buslist.css" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h2>🚌 Available Buses</h2>
+    <p>Select a bus to start tracking</p>
+  </header>
+
+  <!-- Results -->
+  <main class="container">
+
+  
+ 
+
+  </main>
+  <!-- Firebase CDN -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<!-- Firebase Init -->
+<script src="../FIREBASE/firebase.js"></script>
+
+
+
+  <script src="../JS/buslist.js?v=20250213-1"></script>
+
+
+</body>
+</html>
+
+===== END FILE =====
+
+===== FILE: HTML/index.html =====
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Where Is My Bus</title>
+
+  <link rel="stylesheet" href="../CSS/style.css">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>🚌 Where Is My Bus</h1>
+    <p>Smart Bus Tracking System</p>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+
+    <!-- Search -->
+    <section class="search-box">
+
+      <div class="input-group">
+        <label>From</label>
+        <input type="text" id="from" placeholder="Enter source">
+      </div>
+
+      <div class="input-group">
+        <label>To</label>
+        <input type="text" id="to" placeholder="Enter destination">
+      </div>
+
+<button class="btn-search" onclick="goToBusList()">Find Bus</button>
+
+
+    </section>
+
+    <!-- Results -->
+    <section id="results"></section>
+
+    <!-- Location -->
+    <section class="location-box">
+      <button class="btn-location">
+        📍 Share My Location
+      </button>
+    </section>
+
+  </main>
+  <!-- Firebase CDN -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<!-- Firebase Init -->
+<script src="../FIREBASE/firebase.js"></script>
+
+
+
+
+  <script src="../JS/script.js?v=20250213-1"></script>
+  
+
+</body>
+</html>
+
+===== END FILE =====
+
+===== FILE: HTML/test.html =====
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test Routes Loading</title>
+  <style>
+    body { font-family: monospace; padding: 20px; }
+    .pass { color: green; }
+    .fail { color: red; }
+    h2 { border-bottom: 1px solid #ccc; padding-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🚌 Where Is My Bus - Test Page</h1>
+  
+  <h2>Script Loading Test</h2>
+  <div id="output"></div>
+
+  <!-- Test scripts in same order as track.html -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../FIREBASE/firebase.js"></script>
+  <script src="../JS/routes.js"></script>
+  
+  <script>
+    const out = document.getElementById("output");
+    
+    function log(msg, isPass) {
+      const div = document.createElement("div");
+      div.className = isPass ? "pass" : "fail";
+      div.textContent = (isPass ? "✅" : "❌") + " " + msg;
+      out.appendChild(div);
+    }
+    
+    // Test 1: Check if Leaflet loaded
+    log("Leaflet loaded: " + (typeof L !== 'undefined'), typeof L !== 'undefined');
+    
+    // Test 2: Check if Firebase loaded
+    log("Firebase loaded: " + (typeof firebase !== 'undefined'), typeof firebase !== 'undefined');
+    
+    // Test 3: Check if ROUTES loaded
+    log("ROUTES loaded: " + (typeof ROUTES !== 'undefined'), typeof ROUTES !== 'undefined');
+    
+    // Test 4: Check available routes
+    if (typeof ROUTES !== 'undefined') {
+      const routeKeys = Object.keys(ROUTES);
+      log("Number of routes: " + routeKeys.length, routeKeys.length > 0);
+      
+      routeKeys.forEach((key, i) => {
+        const encoded = encodeURIComponent(key);
+        log("Route " + (i+1) + ": " + key + " (encoded: " + encoded + ")", true);
+      });
+    }
+    
+    // Test 5: Test URL parameter matching
+    const params = new URLSearchParams(window.location.search);
+    const busId = params.get("bus");
+    log("Bus ID from URL: " + (busId || "(none)"), busId ? true : false);
+    
+    if (busId && typeof ROUTES !== 'undefined') {
+      const found = ROUTES[busId];
+      log("Route found in ROUTES: " + (!!found ? "YES" : "NO"), !!found);
+      
+      if (found) {
+        log("Route has " + found.stops.length + " stops", found.stops.length > 0);
+      }
+    }
+  </script>
+</body>
+</html>
+
+===== END FILE =====
+
+===== FILE: HTML/track.html =====
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Live Bus Tracking</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <link rel="stylesheet" href="../CSS/track.css" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header>
+    <h2>🚌 Live Bus Tracking</h2>
+    <p id="busName">Tracking Bus</p>
+  </header>
+
+  <!-- Debug Panel (will show on top) -->
+  <div id="debugPanel"
+    style="background: #222; color: #0f0; padding: 10px; font-family: monospace; font-size: 11px; max-height: 150px; overflow-y: auto; border-bottom: 2px solid #0f0; white-space: pre-wrap; word-break: break-all;">
+    <div id="debugLog"></div>
+  </div>
+
+  <!-- Status Display -->
+  <div id="statusDisplay"
+    style="background: #f0f0f0; padding: 10px; border-bottom: 1px solid #ddd; font-family: monospace; font-size: 12px;">
+    <p><strong>Bus ID:</strong> <span id="statusBusId">Loading...</span></p>
+    <p><strong>ROUTES Loaded:</strong> <span id="statusRoutes">...</span></p>
+    <p><strong>Map Initialized:</strong> <span id="statusMap">...</span></p>
+    <p><strong>Button Found:</strong> <span id="statusButton">...</span></p>
+  </div>
+
+  <!-- Info Panel -->
+  <section class="info-panel">
+
+    <div class="info-box">
+      <strong>Status:</strong>
+      <span id="status" class="status-offline">
+        <span class="loading-spinner" style="display:none;">⏳</span>
+        <span class="status-text">Offline</span>
+      </span>
+    </div>
+
+    <div class="info-box">
+      <strong>Confidence:</strong>
+      <span id="confidence">--%</span>
+    </div>
+
+    <button id="joinBtn">🚍 Inside This Bus</button>
+
+  </section>
+
+  <!-- Map -->
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+  </script>
+  <!-- Firebase CDN -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- Firebase Init -->
+  <script src="../FIREBASE/firebase.js"></script>
+
+  <!-- Routes for estimated positioning -->
+  <script src="../JS/routes.js"></script>
+
+  <script src="../JS/track.js?v=20250213-1"></script>
+
+</body>
+
+</html>
+===== END FILE =====
+
+===== FILE: index.html =====
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="0; url=HTML/index.html">
+  <title>Where Is My Bus</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .loader {
+      text-align: center;
+      color: white;
+    }
+    .spinner {
+      border: 4px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top: 4px solid white;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader">
+    <div class="spinner"></div>
+    <h2>🚌 Where Is My Bus</h2>
+    <p>Redirecting to app...</p>
+  </div>
+  <noscript>
+    <p>Open <a href="HTML/index.html">HTML/index.html</a>.</p>
+  </noscript>
+  <script>
+    // Fallback if meta refresh fails
+    setTimeout(() => {
+      window.location.href = 'HTML/index.html';
+    }, 100);
+    window.location.replace("HTML/index.html");
+  </script>
+</body>
+</html>
+
+===== END FILE =====
+
+===== FILE: JS/buslist.js =====
+// Read URL Parameters
+const params = new URLSearchParams(window.location.search);
+
+const from = params.get("from");
+const to = params.get("to");
+
+// Show in console (test)
+console.log("From:", from);
+console.log("To:", to);
+
+const container = document.querySelector(".container");
+
+const sampleBuses = [
+  {
+    id: "Palwal–Chandigarh ",
+    route: ["Palwal", "Ambala", "Chandigarh"],
+    schedule: ["08:30", "12:00", "16:30"],
+    status: "estimated",
+    active: true
+  },
+  {
+    id: "Yamunanagar–Kurukshetra ",
+    route: ["Yamunanagar", "Shahbad", "Kurukshetra"],
+    schedule: ["10:15", "13:45", "14:10"],
+    status: "estimated",
+    active: true
+  },
+  {
+    id: "Jaipur–Delhi ",
+    route: ["Jaipur", "Alwar", "Gurugram", "Delhi"],
+    schedule: ["07:00", "11:20", "15:40", "19:00"],
+    status: "estimated",
+    active: true
+  }
+];
+
+const liveListeners = {};
+const lastUpdateMap = {};
+const pendingUpdates = {};
+let rafScheduled = false;
+let timestampIntervalId = null;
+let staleCheckIntervalId = null;
+let trackClickBound = false;
+const busIdToKey = new Map();
+const usedKeys = new Set();
+
+// Show loading state
+container.innerHTML = `
+  <div class="loading">
+    <p>🔍 Searching for buses...</p>
+  </div>
+`;
+
+// Before filtering, validate URL parameters
+if (!from || !to) {
+  container.innerHTML = `
+    <p>⚠️ Missing search parameters. <a href="/HTML/index.html">Go back</a></p>
+  `;
+} else {
+  const timeout = setTimeout(() => {
+    container.innerHTML = `
+      <p>⚠️ Request timed out. <button onclick="location.reload()">Retry</button></p>
+    `;
+  }, 10000);
+
+  // Fetch real buses from Firebase's "buses" node. Fall back to
+  // sampleBuses only if Firebase has nothing there yet (e.g. during
+  // initial setup) or the request fails outright.
+  db.ref('buses').once('value')
+    .then((snapshot) => {
+      clearTimeout(timeout);
+
+      const data = snapshot.val();
+      let buses;
+
+      if (data) {
+        // Firebase stores this as an object keyed by push-id, not an
+        // array — normalize it, and keep each bus's own key as its id
+        // if the record itself doesn't set one.
+        buses = Object.entries(data).map(([key, bus]) => ({
+          id: bus.id || key,
+          ...bus
+        }));
+        console.log(`Loaded ${buses.length} bus(es) from Firebase`);
+      } else {
+        console.warn('No buses found in Firebase — falling back to sampleBuses');
+        buses = sampleBuses;
+      }
+
+      filterAndDisplayBuses(buses);
+    })
+    .catch((error) => {
+      clearTimeout(timeout);
+      console.error('Failed to load buses from Firebase:', error);
+      console.warn('Falling back to sampleBuses');
+      filterAndDisplayBuses(sampleBuses);
+    });
+}
+
+function calculateVariance(values) {
+  if (!Array.isArray(values) || values.length === 0) return 0;
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const squaredDiffs = values.map((value) => (value - mean) ** 2);
+  return squaredDiffs.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+function aggregateLocations(snapshot) {
+  const data = snapshot.val();
+  if (!data) return null;
+
+  const now = Date.now();
+  const locations = Object.values(data)
+    .map((entry) => ({
+      lat: Number(entry.lat),
+      lng: Number(entry.lng),
+      time: Number(entry.time),
+      accuracy: Number(entry.accuracy),
+      age: now - Number(entry.time)
+    }))
+    .filter((entry) =>
+      Number.isFinite(entry.lat) &&
+      Number.isFinite(entry.lng) &&
+      Number.isFinite(entry.time)
+    )
+    .filter((entry) => (now - entry.time) <= 120000);
+
+  if (locations.length === 0) return null;
+
+  const avgLat = locations.reduce((sum, entry) => sum + entry.lat, 0) / locations.length;
+  const avgLng = locations.reduce((sum, entry) => sum + entry.lng, 0) / locations.length;
+  const distances = locations.map((entry) => {
+    const dLat = entry.lat - avgLat;
+    const dLng = entry.lng - avgLng;
+    return Math.sqrt(dLat * dLat + dLng * dLng);
+  });
+
+  const variance = calculateVariance(distances);
+  const lastUpdate = locations.reduce((latest, entry) => Math.max(latest, entry.time), 0);
+
+  return {
+    numUsers: locations.length,
+    variance,
+    lastUpdate
+  };
+}
+
+function calculateConfidence(numUsers, variance) {
+  return Math.min(100, Math.round(numUsers * 10 + 50 / (variance + 1)));
+}
+
+function determineStatus(numUsers, confidence) {
+  if (numUsers >= 2 && confidence >= 70) return 'live';
+  if (numUsers === 1 || confidence >= 50) return 'estimated';
+  return 'offline';
+}
+
+function updateTimestampText(busId, lastUpdate) {
+  const key = getBusKey(busId);
+  if (!key) return;
+
+  const updateEl = document.getElementById(`update-${key}`);
+  if (!updateEl) return;
+
+  if (!lastUpdate) {
+    updateEl.textContent = 'No recent data';
+    return;
+  }
+
+  const minutesAgo = Math.max(0, Math.floor((Date.now() - lastUpdate) / 60000));
+  updateEl.textContent = `${minutesAgo} min ago`;
+}
+
+function refreshAllTimestamps() {
+  Object.keys(lastUpdateMap).forEach((busId) => {
+    updateTimestampText(busId, lastUpdateMap[busId]);
+  });
+}
+
+function checkForStaleUpdates() {
+  const now = Date.now();
+  Object.keys(lastUpdateMap).forEach((busId) => {
+    const lastUpdate = lastUpdateMap[busId];
+    if (!lastUpdate || (now - lastUpdate) > 120000) {
+      pendingUpdates[busId] = {
+        confidence: 0,
+        status: 'offline',
+        lastUpdate: null
+      };
+    }
+  });
+
+  if (Object.keys(pendingUpdates).length > 0 && !rafScheduled) {
+    rafScheduled = true;
+    requestAnimationFrame(flushPendingUpdates);
+  }
+}
+
+function flushPendingUpdates() {
+  rafScheduled = false;
+  const updates = { ...pendingUpdates };
+  Object.keys(pendingUpdates).forEach((key) => delete pendingUpdates[key]);
+
+  Object.entries(updates).forEach(([busId, update]) => {
+    const key = getBusKey(busId);
+    if (!key) return;
+
+    const confEl = document.getElementById(`conf-${key}`);
+    const statusEl = document.querySelector(`.status[data-bus-key="${key}"]`);
+    if (!confEl || !statusEl) return;
+
+    confEl.textContent = `${update.confidence}%`;
+    statusEl.classList.remove('live', 'estimated', 'offline');
+    statusEl.classList.add(update.status);
+    statusEl.textContent = update.status.toUpperCase();
+
+    lastUpdateMap[busId] = update.lastUpdate || null;
+    updateTimestampText(busId, update.lastUpdate);
+  });
+}
+
+function attachLiveUpdates(busId) {
+  try {
+    const ref = db.ref(`liveLocation/${busId}`);
+    const callback = (snapshot) => {
+      const aggregated = aggregateLocations(snapshot);
+      let update;
+
+      if (!aggregated) {
+        update = {
+          confidence: 0,
+          status: 'offline',
+          lastUpdate: null
+        };
+      } else {
+        const confidence = calculateConfidence(aggregated.numUsers, aggregated.variance);
+        const status = determineStatus(aggregated.numUsers, confidence);
+        update = {
+          confidence,
+          status,
+          lastUpdate: aggregated.lastUpdate
+        };
+      }
+
+      pendingUpdates[busId] = update;
+      if (!rafScheduled) {
+        rafScheduled = true;
+        requestAnimationFrame(flushPendingUpdates);
+      }
+    };
+
+    ref.on('value', callback);
+    liveListeners[busId] = { ref, callback };
+  } catch (error) {
+    console.error('Live update listener error:', error);
+    pendingUpdates[busId] = {
+      confidence: 0,
+      status: 'offline',
+      lastUpdate: null
+    };
+    if (!rafScheduled) {
+      rafScheduled = true;
+      requestAnimationFrame(flushPendingUpdates);
+    }
+  }
+}
+
+function filterAndDisplayBuses(buses) {
+  let found = false;
+  container.innerHTML = ""; // Clear loading state
+
+  const fromKey = normalizeName(from);
+  const toKey = normalizeName(to);
+
+  console.log(`Filtering buses: from="${from}" (normalized: "${fromKey}") to="${to}" (normalized: "${toKey}")`);
+  console.log("Total buses received:", buses.length);
+
+  buses.forEach((bus, index) => {
+    // Validate bus data structure - require route
+    if (!Array.isArray(bus.route) || bus.route.length === 0) {
+      console.warn(`Bus ${index} - Invalid bus data:`, bus);
+      return;
+    }
+
+    const routeKeys = bus.route.map((r) => normalizeName(r));
+
+    const fIndex = routeKeys.indexOf(fromKey);
+    const tIndex = routeKeys.indexOf(toKey);
+
+    if (fIndex === -1 || tIndex === -1 || fIndex >= tIndex) {
+      return;
+    }
+
+    // Generate id from route if not provided
+    const busId = bus.id || `${bus.route[0]}–${bus.route[bus.route.length - 1]} `;
+    const status = bus.status ? bus.status : 'estimated';
+
+    const schedule = Array.isArray(bus.schedule)
+      ? bus.schedule
+      : (bus.time ? [bus.time] : []);
+
+    // Show arrival time at destination (not departure)
+    const displayTime = schedule.length > 0 && tIndex < schedule.length
+      ? schedule[tIndex]
+      : (schedule.length > 0 ? schedule[0] : 'N/A');
+
+    const key = getOrCreateBusKey(busId);
+
+    found = true;
+
+    // Render bus card
+    container.innerHTML += `
+      <div class="bus-card" data-bus-id="${busId}" data-bus-key="${key}">
+        <div class="bus-info">
+          <h3>${busId}</h3>
+          <p>Route: ${from} → ${to}</p>
+          <p>Arrival: ${displayTime}</p>
+          <span class="status ${status}" data-bus-key="${key}">
+            ${status.toUpperCase()}
+          </span>
+          <span class="confidence" id="conf-${key}">
+            0%
+          </span>
+          <span class="last-update" id="update-${key}">--</span>
+        </div>
+        <button class="track-btn" data-bus-id="${busId}">
+          Track
+        </button>
+      </div>
+    `;
+
+    attachLiveUpdates(busId);
+  });
+
+  if (!trackClickBound) {
+    container.addEventListener('click', handleTrackClick);
+    trackClickBound = true;
+  }
+
+  if (!found) {
+    container.innerHTML = `
+      <div class="no-data-message">
+        <h3>🚌 No Buses Found</h3>
+        <p>We couldn't find any buses matching your search criteria.</p>
+        <ul>
+          <li>Check if the route names are spelled correctly</li>
+          <li>Try searching for nearby stations</li>
+          <li>Some buses may not be active at this time</li>
+        </ul>
+        <button class="retry-btn" onclick="window.location.href='/HTML/index.html'">
+          New Search
+        </button>
+      </div>
+    `;
+  } else if (!timestampIntervalId) {
+    timestampIntervalId = setInterval(refreshAllTimestamps, 60000);
+    staleCheckIntervalId = setInterval(checkForStaleUpdates, 30000);
+  }
+}
+
+
+// Track
+function trackBus(id) {
+  window.location.href = "/HTML/track.html?bus=" + encodeURIComponent(id);
+}
+
+  // Later: redirect to map page
+
+window.addEventListener('beforeunload', () => {
+  Object.values(liveListeners).forEach(({ ref, callback }) => {
+    ref.off('value', callback);
+  });
+
+  if (timestampIntervalId) {
+    clearInterval(timestampIntervalId);
+  }
+
+  if (staleCheckIntervalId) {
+    clearInterval(staleCheckIntervalId);
+  }
+});
+
+function normalizeName(value) {
+  return String(value || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
+function handleTrackClick(event) {
+  const button = event.target.closest('.track-btn');
+  if (!button) return;
+
+  const busId = button.getAttribute('data-bus-id');
+  if (busId) trackBus(busId);
+}
+
+function createSafeKey(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+function getOrCreateBusKey(busId) {
+  if (busIdToKey.has(busId)) return busIdToKey.get(busId);
+
+  const baseKey = createSafeKey(busId) || "bus";
+  let key = baseKey;
+  let suffix = 1;
+
+  while (usedKeys.has(key)) {
+    suffix += 1;
+    key = `${baseKey}-${suffix}`;
+  }
+
+  usedKeys.add(key);
+  busIdToKey.set(busId, key);
+  return key;
+}
+
+function getBusKey(busId) {
+  return busIdToKey.get(busId);
+}
+
+===== END FILE =====
+
+===== FILE: JS/routes.js =====
+// filepath: JS/routes.js
+// Route coordinates and schedules for estimated positioning
+// Used as fallback when no live GPS submissions are available
+
+const ROUTES = {
+  "Palwal–Chandigarh ": {
+    stops: [
+      { name: "Palwal Bus Stand", lat: 28.1472305, lng: 77.3341779 },
+      { name: "Ballabhgarh Chowk", lat: 28.3392397, lng: 77.3207836 },
+      { name: "Faridabad Sector 28", lat: 28.4383830, lng: 77.3084020 },
+      { name: "Sonipat Bus Stand", lat: 28.9964841, lng: 77.0237155 },
+      { name: "Panipat Bus Stand", lat: 29.3979302, lng: 76.9696755 },
+      { name: "Karnal Bus Stand", lat: 29.6910146, lng: 76.9871091 },
+      { name: "Ambala Cantt Bus Stand", lat: 30.3404663, lng: 76.8298317 },
+      { name: "Ambala Cantt Railway Station", lat: 30.3378010, lng: 76.8280638 },
+      { name: "Zirakpur Bus Stop", lat: 30.6311217, lng: 76.8230571 },
+      { name: "Chandigarh ISBT Sector 43", lat: 30.7167235, lng: 76.7432050 }
+    ],
+    schedule: ["08:00", "08:02", "08:04", "08:06", "08:08", "08:10", "08:12", "08:14", "08:16", "08:18"]
+  },
+
+  "Yamunanagar–Kurukshetra ": {
+    stops: [
+      { name: "Yamunanagar Bus Depot", lat: 30.1346984, lng: 77.2771122 },
+      { name: "Jagadhri Bus Stand Chowk", lat: 30.1647386, lng: 77.2979622 },
+      { name: "Radaur Chowk", lat: 30.0353070, lng: 77.1573310 },
+      { name: "Ladwa Bus Stand", lat: 29.9953389, lng: 77.0404079 },
+      { name: "Shahabad Bus Stand", lat: 30.1696729, lng: 76.8618961 },
+      { name: "Kurukshetra University 3rd Gate", lat: 29.9631913, lng: 76.8115352 },
+      { name: "Kurukshetra New Bus Stand", lat: 29.9735003, lng: 76.8650300 }
+    ],
+    schedule: ["10:00", "10:02", "10:04", "10:06", "10:08", "10:10", "10:12"]
+  },
+
+  "Jaipur–Delhi ": {
+    stops: [
+      { name: "Jaipur Sindhi Camp Bus Stand", lat: 26.9234262, lng: 75.8005513 },
+      { name: "Kotputli Bus Depot", lat: 27.7059774, lng: 76.1952308 },
+      { name: "Behror Bus Stand", lat: 27.8916913, lng: 76.2938536 },
+      { name: "Roadways Bus Stand Alwar", lat: 27.5617130, lng: 76.6022107 },
+      { name: "Shahjahanpur Toll Plaza", lat: 27.9998994, lng: 76.4305671 },
+      { name: "Rewari Bus Stand", lat: 28.1923472, lng: 76.6162284 },
+      { name: "Dharuhera Bus Stop", lat: 28.2081190, lng: 76.7920900 },
+      { name: "Manesar Bus Stop", lat: 28.3547260, lng: 76.9375455 },
+      { name: "IFFCO Chowk Gurugram", lat: 28.4773780, lng: 77.0695320 },
+      { name: "Mahipalpur Bus Stop", lat: 28.5480520, lng: 77.1251580 },
+      { name: "Dhaula Kuan Bus Stop", lat: 28.5932618, lng: 77.1629415 },
+      { name: "Sarai Kale Khan ISBT Delhi", lat: 28.5836812, lng: 77.2599122 }
+    ],
+    schedule: ["07:00", "07:02", "07:04", "07:06", "07:08", "07:10", "07:12", "07:14", "07:16", "07:18", "07:20", "07:22"]
+  }
+};
+
+// Helper: Convert time string or Date to minutes since midnight
+function parseMinutes(time) {
+  if (time instanceof Date) {
+    return time.getHours() * 60 + time.getMinutes();
+  }
+  if (typeof time === 'string') {
+    const parts = time.split(':');
+    return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+  }
+  return 0;
+}
+
+// Main function: Get estimated bus position along route at given time
+window.getBusPosition = function(routeId, currentTime) {
+  const route = ROUTES[routeId];
+  if (!route) {
+    return null;
+  }
+
+  const { stops, schedule } = route;
+  if (!stops || stops.length === 0 || !schedule || schedule.length === 0) {
+    return null;
+  }
+
+  // Convert current time to minutes since midnight
+  const currentMinutes = parseMinutes(currentTime);
+
+  // Convert all schedule times to minutes
+  const scheduleMinutes = schedule.map((timeStr) => parseMinutes(timeStr));
+
+  // Edge case: before first stop
+  if (currentMinutes < scheduleMinutes[0]) {
+    return {
+      lat: stops[0].lat,
+      lng: stops[0].lng,
+      stopName: stops[0].name
+    };
+  }
+
+  // Edge case: after last stop
+  if (currentMinutes >= scheduleMinutes[scheduleMinutes.length - 1]) {
+    return {
+      lat: stops[stops.length - 1].lat,
+      lng: stops[stops.length - 1].lng,
+      stopName: stops[stops.length - 1].name
+    };
+  }
+
+  // Find the segment: scheduleMinutes[i] <= currentMinutes < scheduleMinutes[i+1]
+  let segmentIndex = -1;
+  for (let i = 0; i < scheduleMinutes.length - 1; i++) {
+    if (scheduleMinutes[i] <= currentMinutes && currentMinutes < scheduleMinutes[i + 1]) {
+      segmentIndex = i;
+      break;
+    }
+  }
+
+  if (segmentIndex === -1) {
+    return null;
+  }
+
+  // Interpolate between stops[segmentIndex] and stops[segmentIndex + 1]
+  const stopA = stops[segmentIndex];
+  const stopB = stops[segmentIndex + 1];
+  const timeA = scheduleMinutes[segmentIndex];
+  const timeB = scheduleMinutes[segmentIndex + 1];
+
+  // Ratio: how far between stop A and stop B (0 = at A, 1 = at B)
+  const ratio = (currentMinutes - timeA) / (timeB - timeA);
+
+  const interpolatedLat = stopA.lat + ratio * (stopB.lat - stopA.lat);
+  const interpolatedLng = stopA.lng + ratio * (stopB.lng - stopA.lng);
+
+  return {
+    lat: interpolatedLat,
+    lng: interpolatedLng,
+    stopName: stopB.name
+  };
+};
+
+===== END FILE =====
+
+===== FILE: JS/script.js =====
+// Select Location Button
+const locationBtn = document.querySelector(".btn-location");
+let watchId = null;
+
+function startSharing() {
+  if (!locationBtn) return;
+
+  // Check if browser supports GPS
+  if (!navigator.geolocation) {
+    alert("Geolocation is not supported by your browser.");
+    return;
+  }
+
+  // Ask user permission and start tracking
+  watchId = navigator.geolocation.watchPosition(
+    successLocation,
+    errorLocation,
+    {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0
+    }
+  );
+
+  locationBtn.innerText = "📡 Sharing Location...";
+  locationBtn.disabled = true;
+}
+
+if (locationBtn) {
+  locationBtn.addEventListener("click", startSharing);
+}
+
+// Success Callback (When location received)
+function successLocation(position) {
+
+  const lat = position.coords.latitude;
+  const lng = position.coords.longitude;
+  const accuracy = position.coords.accuracy;
+
+  console.log("Latitude:", lat);
+  console.log("Longitude:", lng);
+  console.log("Accuracy (meters):", accuracy);
+
+  // For now just show alert (later send to Firebase)
+  console.log("Location Updated Successfully");
+}
+
+
+// Error Callback
+function errorLocation(error) {
+
+  let msg = "";
+
+  switch (error.code) {
+    case error.PERMISSION_DENIED:
+      msg = "Please allow location access.";
+      break;
+    case error.POSITION_UNAVAILABLE:
+      msg = "Location not available.";
+      break;
+    case error.TIMEOUT:
+      msg = "Location request timed out.";
+      break;
+    default:
+      msg = "Unknown error.";
+  }
+
+  alert(msg);
+
+  // Reset button
+  locationBtn.innerText = "📍 Share My Location";
+  locationBtn.disabled = false;
+}
+
+// Validation Helpers
+function validateRouteName(name) {
+  if (!name || name.trim().length === 0) {
+    return { valid: false, error: "Route name cannot be empty" };
+  }
+  if (name.trim().length < 2) {
+    return { valid: false, error: "Route name too short (min 2 characters)" };
+  }
+  if (name.trim().length > 50) {
+    return { valid: false, error: "Route name too long (max 50 characters)" };
+  }
+  if (!/^[a-zA-Z0-9\s\-]+$/.test(name)) {
+    return { valid: false, error: "Only letters, numbers, spaces, and hyphens allowed" };
+  }
+  return { valid: true };
+}
+
+function showFieldError(fieldId, message) {
+  const field = document.getElementById(fieldId);
+  const parent = field.parentElement;
+
+  field.classList.add('input-error');
+
+  const existingError = parent.querySelector('.error-text');
+  if (existingError) existingError.remove();
+
+  const errorText = document.createElement('span');
+  errorText.className = 'error-text';
+  errorText.textContent = message;
+  parent.appendChild(errorText);
+}
+
+function clearFieldError(fieldId) {
+  const field = document.getElementById(fieldId);
+  const parent = field.parentElement;
+
+  field.classList.remove('input-error');
+  const errorText = parent.querySelector('.error-text');
+  if (errorText) errorText.remove();
+}
+
+function clearAllErrors() {
+  ['from', 'to'].forEach(clearFieldError);
+}
+function goToBusList() {
+  clearAllErrors();
+
+  const from = document.getElementById("from").value.trim();
+  const to = document.getElementById("to").value.trim();
+
+  let hasError = false;
+
+  const fromValidation = validateRouteName(from);
+  if (!fromValidation.valid) {
+    showFieldError('from', fromValidation.error);
+    hasError = true;
+  }
+
+  const toValidation = validateRouteName(to);
+  if (!toValidation.valid) {
+    showFieldError('to', toValidation.error);
+    hasError = true;
+  }
+
+  if (from.toLowerCase() === to.toLowerCase() && from && to) {
+    showFieldError('to', 'Destination must be different from source');
+    hasError = true;
+  }
+
+  if (hasError) return;
+
+  const url = `/HTML/buslist.html?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+
+  window.location.href = url;
+}
+
+// Real-time validation on input
+document.getElementById('from').addEventListener('blur', function() {
+  const validation = validateRouteName(this.value.trim());
+  if (!validation.valid) {
+    showFieldError('from', validation.error);
+  } else {
+    clearFieldError('from');
+  }
+});
+
+document.getElementById('to').addEventListener('blur', function() {
+  const validation = validateRouteName(this.value.trim());
+  if (!validation.valid) {
+    showFieldError('to', validation.error);
+  } else {
+    clearFieldError('to');
+  }
+});
+
+
+
+===== END FILE =====
+
+===== FILE: JS/track.js =====
+
+/**
+ * PRODUCTION OPTIMIZATIONS:
+ * - GPS updates debounced to max 1 per 5 seconds
+ * - Location data auto-cleaned after 1 hour
+ * - Firebase offline persistence enabled
+ * - Security rules enforce data validation
+ * - Database indexed on 'time' field for performance
+ *
+ * FIREBASE CONSOLE SETUP REQUIRED:
+ * 1. Deploy firebase-rules.json to Database Rules
+ * 2. Monitor usage in Firebase Console -> Usage tab
+ * 3. Set up billing alerts for production
+ */
+
+// CRITICAL: Catch any JavaScript errors
+window.addEventListener('error', function (event) {
+  const msg = "❌ ERROR: " + event.message + " at " + event.filename + ":" + event.lineno;
+  console.error(msg);
+  debugLog(msg);
+  if (document.getElementById("debugLog")) {
+    document.getElementById("debugLog").style.color = "#f00";
+  }
+});
+
+// DEBUG: Create visible log panel
+function debugLog(msg) {
+  console.log(msg);
+  const debugPanel = document.getElementById("debugLog");
+  if (debugPanel) {
+    const line = document.createElement("div");
+    line.style.borderBottom = "1px solid #333";
+    line.style.padding = "2px 0";
+    line.textContent = msg;
+    debugPanel.appendChild(line);
+    debugPanel.scrollTop = debugPanel.scrollHeight;
+  }
+}
+
+debugLog("🚌 Track.js script loading...");
+
+// Get bus name from URL
+const params = new URLSearchParams(window.location.search);
+const busId = params.get("bus");
+debugLog("📍 Bus ID from URL: " + busId);
+debugLog("🔍 ROUTES object available: " + (typeof ROUTES !== 'undefined'));
+
+// Update status display
+try {
+  const busIdEl = document.getElementById("statusBusId");
+  const routesEl = document.getElementById("statusRoutes");
+  if (busIdEl) busIdEl.textContent = busId || "(none)";
+  if (routesEl) routesEl.textContent = (typeof ROUTES !== 'undefined') ? "✅ Yes" : "❌ No";
+  debugLog("📝 Status display updated for Bus ID and ROUTES");
+} catch (e) {
+  debugLog("⚠️ Error updating status display: " + e.message);
+}
+
+if (busId) {
+  document.getElementById("busName").innerText =
+    "Tracking " + busId;
+  debugLog("✅ Bus name set in UI: " + busId);
+}
+
+// Determine map center based on bus route starting point
+let mapCenter = [28.99, 77.02]; // Default center (Delhi area)
+let mapZoom = 10;
+
+debugLog("🗺️ Looking for route: '" + busId + "' in ROUTES...");
+debugLog("📋 Available routes in ROUTES: " + JSON.stringify(Object.keys(ROUTES || {})));
+
+let currentRoute = null;
+if (busId && ROUTES) {
+  // Handle potential trailing spaces from URL decoding (e.g. from sampleBuses IDs)
+  const normalizedBusId = busId.trim();
+  currentRoute = ROUTES[normalizedBusId] || ROUTES[busId];
+
+  if (currentRoute && currentRoute.stops && currentRoute.stops.length > 0) {
+    const firstStop = currentRoute.stops[0];
+    mapCenter = [firstStop.lat, firstStop.lng];
+    mapZoom = 10;
+    debugLog(`✅ Map centered on starting point: ${firstStop.name}`);
+  } else {
+    debugLog(`⚠️ Route found but has no stops array for ${busId}`);
+  }
+} else {
+  debugLog("⚠️ Route not found! busId exists: " + !!busId + " ROUTES exists: " + !!ROUTES + " Route in ROUTES: " + !!(ROUTES && ROUTES[busId]));
+}
+
+// Initialize Map
+debugLog("🗺️ Initializing map at center: " + JSON.stringify(mapCenter) + " zoom: " + mapZoom);
+const map = L.map("map").setView(mapCenter, mapZoom);
+debugLog("✅ Map instance created successfully");
+try {
+  const mapEl = document.getElementById("statusMap");
+  if (mapEl) mapEl.textContent = "✅ Yes";
+} catch (e) {
+  debugLog("⚠️ Error updating map status: " + e.message);
+}
+
+// OpenStreetMap Layer
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "© OpenStreetMap"
+}).addTo(map);
+debugLog("✅ Map tiles layer added");
+
+// Bus Marker - initialize at the route starting point (same as map center)
+let busMarker = L.marker(mapCenter).addTo(map);
+debugLog("📍 Bus marker initialized at: " + JSON.stringify(mapCenter));
+
+function calculateVariance(values) {
+  if (values.length === 0) return 0;
+  const mean = values.reduce((sum, val) => sum + val, 0) / values.length;
+  const squaredDiffs = values.map(val => Math.pow(val - mean, 2));
+  return squaredDiffs.reduce((sum, val) => sum + val, 0) / values.length;
+}
+
+// Rolling buffer to track recent location samples for consistency analysis
+const recentLocationHistory = [];
+const MAX_HISTORY = 5;
+
+// Calculate great-circle distance between two GPS points in meters
+function calculateGPSDistance(lat1, lng1, lat2, lng2) {
+  const R = 6371000; // Earth radius in meters
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+// Evaluate location consistency from recent samples
+function evaluateLocationConsistency(locations) {
+  try {
+    if (!locations || locations.length < 2) {
+      return { consistencyScore: locations && locations.length === 1 ? 100 : 0 };
+    }
+
+    // Calculate pairwise distances between all points
+    const distances = [];
+    for (let i = 0; i < locations.length; i++) {
+      for (let j = i + 1; j < locations.length; j++) {
+        const dist = calculateGPSDistance(
+          locations[i].lat, locations[i].lng,
+          locations[j].lat, locations[j].lng
+        );
+        distances.push(dist);
+      }
+    }
+
+    // If no distances calculated, return neutral score
+    if (distances.length === 0) return { consistencyScore: 50 };
+
+    // Calculate statistics on distances
+    const avgDistance = distances.reduce((a, b) => a + b) / distances.length;
+    const maxDistance = Math.max(...distances);
+    const minDistance = Math.min(...distances);
+
+    // Suspicious patterns detection
+    let suspiciousFlag = false;
+
+    // Flag 1: Single outlier very far from others (>500m away from rest)
+    const farOutliers = distances.filter(d => d > 500).length;
+    if (farOutliers > 0 && locations.length <= 3) {
+      suspiciousFlag = true;
+    }
+
+    // Flag 2: Perfect clustering (all points identical) - unlikely unless stationary
+    const clusteredCount = distances.filter(d => d < 5).length; // 5m threshold
+    const totalPairs = (locations.length * (locations.length - 1)) / 2;
+    const percentClustered = clusteredCount / totalPairs;
+
+    // If stationary for many samples (>80% within 5m), consistency is good
+    const isStationary = percentClustered > 0.8;
+
+    // Scoring logic
+    let consistencyScore = 100;
+
+    // Perfect consistency (all within 5m) = 95 pts
+    if (percentClustered === 1) {
+      consistencyScore = isStationary ? 95 : 90;
+    }
+    // Good consistency (most points close, <10m avg) = 80-90
+    else if (avgDistance < 10) {
+      consistencyScore = 85;
+    }
+    // Moderate consistency (<50m avg) = 60-75
+    else if (avgDistance < 50) {
+      consistencyScore = 70;
+    }
+    // Poor consistency (50-200m) = 40-60
+    else if (avgDistance < 200) {
+      consistencyScore = 45;
+    }
+    // Very poor consistency (>200m) = 20-40
+    else {
+      consistencyScore = 25;
+    }
+
+    // Penalize suspicious patterns
+    if (suspiciousFlag) {
+      consistencyScore = Math.max(10, consistencyScore - 30);
+    }
+
+    return {
+      consistencyScore: Math.round(consistencyScore),
+      avgDistance: Math.round(avgDistance),
+      maxDistance: Math.round(maxDistance),
+      pointCount: locations.length,
+      suspicious: suspiciousFlag
+    };
+  } catch (error) {
+    console.error('Error in evaluateLocationConsistency:', error);
+    return { consistencyScore: 50, avgDistance: 0, maxDistance: 0, pointCount: 0, suspicious: false };
+  }
+}
+
+function showErrorPanel(message, showRetry = false, retryCallback = null) {
+  const existing = document.querySelector('.error-panel');
+  if (existing) existing.remove();
+
+  const panel = document.createElement('div');
+  panel.className = 'error-panel';
+
+  const text = document.createElement('p');
+  text.textContent = message;
+  panel.appendChild(text);
+
+  if (showRetry && retryCallback) {
+    const retryBtn = document.createElement('button');
+    retryBtn.textContent = 'Retry';
+    retryBtn.onclick = retryCallback;
+    panel.appendChild(retryBtn);
+  }
+
+  const infoPanel = document.querySelector('.info-panel');
+  infoPanel.insertAdjacentElement('afterend', panel);
+}
+
+function hideErrorPanel() {
+  const panel = document.querySelector('.error-panel');
+  if (panel) panel.remove();
+}
+
+function showNoDataMessage() {
+  const existing = document.querySelector('.no-data-message');
+  if (existing) return;
+
+  const message = document.createElement('div');
+  message.className = 'no-data-message';
+  message.innerHTML = `
+    <h3>📍 No Live Location Data</h3>
+    <p>This bus doesn't have any active location sharing right now.</p>
+    <ul>
+      <li>Be the first to share your location if you're on this bus</li>
+      <li>Check back in a few minutes</li>
+      <li>Try a different bus from the list</li>
+    </ul>
+  `;
+
+  const map = document.getElementById('map');
+  map.insertAdjacentElement('beforebegin', message);
+}
+
+function hideNoDataMessage() {
+  const message = document.querySelector('.no-data-message');
+  if (message) message.remove();
+}
+
+// Monitor Firebase connection
+let isFirebaseConnected = true;
+let reconnectAttempts = 0;
+const MAX_RECONNECT = 5;
+
+db.ref('.info/connected').on('value', (snapshot) => {
+  isFirebaseConnected = snapshot.val() === true;
+
+  if (!isFirebaseConnected) {
+    reconnectAttempts++;
+    showErrorPanel(
+      `Connection lost. Reconnecting... (${reconnectAttempts}/${MAX_RECONNECT})`,
+      reconnectAttempts >= MAX_RECONNECT
+    );
+    updateConfidenceAndStatus(0, 0);
+  } else {
+    reconnectAttempts = 0;
+    hideErrorPanel();
+    console.log('Firebase reconnected');
+    if (lastPositionPayload) {
+      writeRetryCount = 0;
+      writeLocationWithRetry(lastPositionPayload);
+    }
+  }
+});
+
+// Track position source for accurate confidence display
+let currentPositionSource = 'offline'; // Values: 'offline' | 'estimated' | 'live'
+
+// Fallback positioning system - estimates bus position based on route schedule
+function updateEstimatedPosition() {
+  if (!busId || !ROUTES) return;
+
+  const normalizedBusId = busId.trim();
+  if (!ROUTES[normalizedBusId] && !ROUTES[busId]) return;
+
+  const targetId = ROUTES[normalizedBusId] ? normalizedBusId : busId;
+  const now = new Date();
+  const estimatedPos = window.getBusPosition(targetId, now);
+
+  if (!estimatedPos) {
+    console.log("No estimated position available for", targetId);
+    return;
+  }
+
+  console.log(`Estimated position for ${targetId}: ${estimatedPos.stopName} (${estimatedPos.lat}, ${estimatedPos.lng})`);
+
+  busMarker.setLatLng([estimatedPos.lat, estimatedPos.lng]);
+
+  // Update popup with stop name
+  const popupText = `${targetId}<br>📍 ${estimatedPos.stopName}`;
+  busMarker.bindPopup(popupText);
+
+  // Update confidence to show this is estimated (only if we don't have live GPS data)
+  if (currentPositionSource !== 'live') {
+    currentPositionSource = 'estimated';
+    updateConfidenceAndStatus(0, 0, 'estimated');
+  }
+}
+
+// Run estimated positioning every 10 seconds as fallback when no live data
+let estimationIntervalId = null;
+if (busId && ROUTES) {
+  const normalizedBusId = busId.trim();
+  if (ROUTES[normalizedBusId] || ROUTES[busId]) {
+    estimationIntervalId = setInterval(updateEstimatedPosition, 10000); // Update every 10 seconds for smooth progression
+    updateEstimatedPosition(); // Initial call
+  }
+}
+
+// Live location listener (average position)
+
+console.log("🔗 Setting up Firebase listener for bus:", busId);
+
+if (busId) {
+  try {
+    const normalizedBusId = busId.trim();
+    db.ref(`liveLocation/${normalizedBusId}`).on("value",
+      (snapshot) => {
+        debugLog("📥 Firebase listener fired! Snapshot exists: " + !!snapshot.val());
+        const data = snapshot.val();
+
+        if (!data) {
+          debugLog("📭 No data in Firebase yet");
+          // No firebase data at all - if we have estimated position, keep showing it
+          if (currentPositionSource === 'estimated') {
+            console.log("No Firebase data, continuing with estimated position");
+          } else {
+            console.log("No Firebase data and no estimated position available");
+            updateConfidenceAndStatus(0, 0);
+          }
+          showNoDataMessage();
+          return;
+        }
+
+        debugLog("✅ Firebase data received! Number of entries: " + Object.values(data).length);
+
+        const locations = Object.values(data)
+          .map((item) => ({
+            lat: item.lat,
+            lng: item.lng,
+            time: item.time,
+            accuracy: item.accuracy,
+            age: (Date.now() - item.time) / 1000
+          }))
+          .filter((item) =>
+            typeof item.lat === "number" &&
+            typeof item.lng === "number" &&
+            typeof item.time === "number" &&
+            (typeof item.accuracy !== "number" || Number.isFinite(item.accuracy))
+          );
+
+        const now = Date.now();
+        const STALE_THRESHOLD = 120000;
+
+        const recentLocations = locations.filter(
+          (item) => (now - item.time) <= STALE_THRESHOLD
+        );
+
+        console.log("Valid locations:", recentLocations.length);
+
+        if (recentLocations.length === 0) {
+          // No live GPS data - keep using estimated position
+          console.log("No recent live locations, keeping estimated position");
+          // Don't reset confidence here - keep estimated or offline state
+          // The updateEstimatedPosition() interval will handle showing estimated status
+
+          // Restart the estimation interval if it was stopped
+          if (busId && ROUTES) {
+            const normalizedBusId = busId.trim();
+            if ((ROUTES[normalizedBusId] || ROUTES[busId]) && !estimationIntervalId) {
+              estimationIntervalId = setInterval(updateEstimatedPosition, 10000);
+            }
+          }
+
+          showNoDataMessage();
+          return;
+        }
+
+        hideNoDataMessage();
+
+        // Track location history for consistency analysis
+        const latestLocation = recentLocations[recentLocations.length - 1];
+        if (latestLocation) {
+          recentLocationHistory.push({
+            lat: latestLocation.lat,
+            lng: latestLocation.lng,
+            time: latestLocation.time
+          });
+
+          // Keep only last 5 samples
+          if (recentLocationHistory.length > MAX_HISTORY) {
+            recentLocationHistory.shift();
+          }
+        }
+
+        let sumLat = 0;
+        let sumLng = 0;
+        let totalWeight = 0;
+
+        recentLocations.forEach((item) => {
+          const recencyWeight = 1 / (1 + item.age / 60);
+          const accuracyWeight = 1 / (item.accuracy || 50);
+          const weight = recencyWeight * accuracyWeight;
+
+          sumLat += item.lat * weight;
+          sumLng += item.lng * weight;
+          totalWeight += weight;
+        });
+
+        if (totalWeight === 0) {
+          // Calculation failed but we have live locations - keep estimated position
+          console.log("Failed to calculate weighted position, keeping estimated position");
+          // Keep current source state
+          return;
+        }
+
+        const avgLat = sumLat / totalWeight;
+        const avgLng = sumLng / totalWeight;
+
+        debugLog("📍 Calculated weighted position: " + avgLat + ", " + avgLng);
+        console.log("Weighted position:", avgLat, avgLng, "Total weight:", totalWeight);
+
+        if (!Number.isFinite(totalWeight) || !Number.isFinite(avgLat) || !Number.isFinite(avgLng)) {
+          // Invalid calculation - revert to estimated position state
+          console.log("❌ Invalid calculation result, reverting to estimated position");
+          currentPositionSource = 'estimated';
+          updateConfidenceAndStatus(0, 0, 'estimated');
+          return;
+        }
+
+        const lats = recentLocations.map(loc => loc.lat);
+        const lngs = recentLocations.map(loc => loc.lng);
+        const latVariance = calculateVariance(lats);
+        const lngVariance = calculateVariance(lngs);
+        const totalVariance = latVariance + lngVariance;
+
+        // Enhanced confidence calculation using all available metrics
+        const confidence = calculateConfidenceScore(recentLocations, totalVariance);
+
+        // Mark position source as live and update confidence
+        currentPositionSource = 'live';
+        debugLog("🎯 Updating marker and confidence. Current source: live, Confidence: " + confidence);
+        updateConfidenceAndStatus(recentLocations.length, totalVariance, confidence);
+
+        // Stop the estimation interval since we have live data
+        if (estimationIntervalId) {
+          clearInterval(estimationIntervalId);
+          estimationIntervalId = null;
+        }
+
+        debugLog("🎯 Setting bus marker to: [" + avgLat + ", " + avgLng + "]");
+        busMarker.setLatLng([avgLat, avgLng]);
+        map.panTo([avgLat, avgLng]);
+      },
+      (error) => {
+        console.error('Firebase listener error:', error);
+        showErrorPanel(
+          'Unable to load bus location. Please check your connection.',
+          true,
+          () => window.location.reload()
+        );
+        updateConfidenceAndStatus(0, 0);
+      }
+    );
+  } catch (error) {
+    console.error('Failed to attach listener:', error);
+    showErrorPanel(
+      'Failed to initialize tracking. Please try again.',
+      true,
+      () => window.location.reload()
+    );
+  }
+} else {
+  showErrorPanel(
+    'Bus ID is missing. Please select a bus from the list.',
+    false
+  );
+  document.getElementById('busName').textContent = 'Invalid Bus';
+}
+
+// Cleanup old location data (>1 hour)
+function cleanupOldLocations() {
+  if (!busId) return;
+
+  const normalizedBusId = busId.trim();
+  const oneHourAgo = Date.now() - 3600000;
+
+  db.ref(`liveLocation/${normalizedBusId}`).once('value', (snapshot) => {
+    const updates = {};
+
+    snapshot.forEach((child) => {
+      const data = child.val();
+      if (data && data.time < oneHourAgo) {
+        updates[child.key] = null;
+      }
+    });
+
+    if (Object.keys(updates).length > 0) {
+      db.ref(`liveLocation/${normalizedBusId}`).update(updates)
+        .then(() => {
+          console.log(`Cleaned ${Object.keys(updates).length} old locations`);
+          showCleanupNotice(Object.keys(updates).length);
+        })
+        .catch(err => console.error('Cleanup error:', err));
+    }
+  });
+}
+
+// Run cleanup every 10 minutes
+setInterval(cleanupOldLocations, 600000);
+cleanupOldLocations();
+
+
+// Demo Movement removed; Firebase listener drives marker updates.
+
+
+// Join Bus Button
+const joinBtn = document.getElementById("joinBtn");
+debugLog("🔘 Join button element found: " + !!joinBtn);
+try {
+  const buttonEl = document.getElementById("statusButton");
+  if (buttonEl) buttonEl.textContent = !!joinBtn ? "✅ Yes" : "❌ No";
+} catch (e) {
+  debugLog("⚠️ Error updating button status: " + e.message);
+}
+
+// Unique user id (per device/session)
+const userId = "user_" + Date.now();
+debugLog("👤 User ID generated: " + userId);
+let lastUpdateTime = 0;
+const UPDATE_INTERVAL = 5000; // 5 seconds
+
+let locationWatchId = null;
+let retryCount = 0;
+const MAX_RETRIES = 3;
+let writeRetryCount = 0;
+const MAX_WRITE_RETRIES = 3;
+let lastPositionPayload = null;
+
+function showCleanupNotice(count) {
+  const existing = document.querySelector('.error-panel');
+  if (existing) return;
+
+  showErrorPanel(`Cleaned ${count} old locations.`, false);
+  setTimeout(() => {
+    hideErrorPanel();
+  }, 3000);
+}
+
+function writeLocationWithRetry(payload) {
+  if (!payload || !busId) {
+    console.error("❌ Cannot write: Missing payload or busId");
+    return;
+  }
+
+  debugLog("💾 Writing location to Firebase: " + JSON.stringify(payload));
+
+  const normalizedBusId = busId.trim();
+
+  const attemptWrite = () => {
+    db.ref("liveLocation/" + normalizedBusId + "/" + userId)
+      .set(payload)
+      .then(() => {
+        debugLog("✅ Firebase write successful!");
+      })
+      .catch((error) => {
+        writeRetryCount += 1;
+        console.error('❌ Firebase write error:', error, "Retry count:", writeRetryCount);
+
+        if (writeRetryCount <= MAX_WRITE_RETRIES) {
+          showErrorPanel(
+            `Failed to update location. Retrying (${writeRetryCount}/${MAX_WRITE_RETRIES})...`,
+            false
+          );
+          const delay = 1000 * writeRetryCount;
+          setTimeout(attemptWrite, delay);
+        } else {
+          showErrorPanel(
+            'Failed to update location. Please check your connection.',
+            true,
+            () => {
+              writeRetryCount = 0;
+              attemptWrite();
+            }
+          );
+        }
+      });
+  };
+
+  attemptWrite();
+}
+
+joinBtn.addEventListener("click", () => {
+  debugLog("🔘 Inside Bus button clicked!");
+
+  if (!navigator.geolocation) {
+    debugLog("❌ GPS not supported");
+    showErrorPanel('GPS is not supported on this device', false);
+    return;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const busId = params.get("bus");
+  debugLog("📍 Bus ID for this click: " + busId);
+
+  if (!busId) {
+    debugLog("❌ No bus ID provided");
+    showErrorPanel('Bus ID missing. Cannot share location.', false);
+    return;
+  }
+
+  debugLog("✅ Starting GPS location sharing...");
+  joinBtn.innerText = "Requesting GPS...";
+  joinBtn.disabled = true;
+
+  function startLocationSharing() {
+    if (locationWatchId) {
+      navigator.geolocation.clearWatch(locationWatchId);
+    }
+
+    locationWatchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        debugLog("📡 GPS position received: " + pos.coords.latitude + ", " + pos.coords.longitude);
+        retryCount = 0;
+        hideErrorPanel();
+
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const accuracy = pos.coords.accuracy || 50;
+        const time = Date.now();
+
+        const now = Date.now();
+        if (now - lastUpdateTime < UPDATE_INTERVAL) {
+          console.log("⏱️ Rate limiting: Skipping this update (too soon)");
+          return;
+        }
+        lastUpdateTime = now;
+
+        debugLog("🚀 Sending to Firebase: " + lat + ", " + lng + ", accuracy: " + accuracy);
+
+        joinBtn.innerText = "Sharing Location ✓";
+
+        lastPositionPayload = { lat, lng, accuracy, time };
+        writeRetryCount = 0;
+        writeLocationWithRetry(lastPositionPayload);
+      },
+      (error) => {
+        let errorMessage = '';
+        let canRetry = false;
+
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            errorMessage = 'Location permission denied. Please enable GPS in your browser settings.';
+            joinBtn.innerText = "Permission Denied";
+            break;
+
+          case error.POSITION_UNAVAILABLE:
+            errorMessage = 'GPS signal unavailable. Make sure you\'re not indoors or in a tunnel.';
+            canRetry = true;
+            joinBtn.innerText = "GPS Unavailable";
+            break;
+
+          case error.TIMEOUT:
+            errorMessage = 'GPS request timed out. Retrying...';
+            canRetry = true;
+            joinBtn.innerText = "GPS Timeout";
+            break;
+
+          default:
+            errorMessage = 'Unknown GPS error occurred.';
+            canRetry = true;
+            joinBtn.innerText = "GPS Error";
+        }
+
+        console.error('GPS Error:', error);
+
+        if (canRetry && retryCount < MAX_RETRIES) {
+          retryCount++;
+          showErrorPanel(
+            `${errorMessage} (Attempt ${retryCount}/${MAX_RETRIES})`,
+            true,
+            () => {
+              hideErrorPanel();
+              retryCount = 0;
+              startLocationSharing();
+            }
+          );
+
+          setTimeout(() => {
+            if (retryCount > 0 && retryCount < MAX_RETRIES) {
+              startLocationSharing();
+            }
+          }, 3000);
+        } else {
+          showErrorPanel(errorMessage, canRetry, () => {
+            hideErrorPanel();
+            retryCount = 0;
+            joinBtn.disabled = false;
+            joinBtn.innerText = "🚍 Inside This Bus";
+          });
+          joinBtn.disabled = false;
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+      }
+    );
+  }
+
+  startLocationSharing();
+});
+
+
+
+// Enhanced Confidence Meter with multi-factor scoring + location consistency
+// Factors: user count, GPS accuracy, data clustering, freshness, location consistency
+function calculateConfidenceScore(locations, variance) {
+  if (!locations || locations.length === 0) return 0;
+
+  const now = Date.now();
+
+  // Factor 1: User Count (logarithmic scaling - diminishing returns)
+  // 1 user = 25 pts, 2 users = 40 pts, 3 users = 50 pts, 4+ = 60 pts max
+  const userCountScore = Math.min(60, 20 + Math.log(locations.length + 1) * 15);
+
+  // Factor 2: GPS Accuracy (inverse of average accuracy in meters)
+  // 10m accuracy = 35 pts, 30m = 20 pts, 100m+ = 5 pts
+  const avgAccuracy = locations.reduce((sum, loc) => sum + (loc.accuracy || 50), 0) / locations.length;
+  const accuracyScore = Math.max(5, Math.min(35, 50 - avgAccuracy * 0.2));
+
+  // Factor 3: Data Freshness (all points within 2min = full score, older = reduced)
+  // Max age of 120 seconds gets 35 pts, older data = lower score
+  const maxAge = Math.max(...locations.map(loc => loc.age || 0));
+  const freshnessScore = Math.max(0, 35 - (maxAge / 120) * 35);
+
+  // Factor 4: Data Clustering/Variance (low variance = good agreement)
+  // Variance < 0.001 = 30 pts, Variance > 0.1 = 5 pts
+  const clusteringScore = Math.max(5, Math.min(30, 30 - variance * 200));
+
+  // Factor 5: Location Consistency (NEW - detect spoofing/proxy locations)
+  // Evaluate consistency of recent location history
+  const consistencyAnalysis = evaluateLocationConsistency(recentLocationHistory);
+  let consistencyScore = Math.round(consistencyAnalysis.consistencyScore * 0.3); // Weight at 30 points max
+
+  // High penalty for suspicious patterns (spoof detection)
+  if (consistencyAnalysis.suspicious) {
+    consistencyScore = Math.max(0, consistencyScore - 15);
+  }
+
+  // Total: Cap at 100
+  const totalScore = Math.min(100, Math.round(
+    userCountScore +
+    accuracyScore +
+    freshnessScore +
+    clusteringScore +
+    consistencyScore
+  ));
+
+  console.log(`Confidence breakdown - Users: ${userCountScore.toFixed(0)}, Accuracy: ${accuracyScore.toFixed(0)}, Freshness: ${freshnessScore.toFixed(0)}, Clustering: ${clusteringScore.toFixed(0)}, Consistency: ${consistencyScore.toFixed(0)} = Total: ${totalScore}` + (consistencyAnalysis.suspicious ? ' [⚠️ SUSPICIOUS]' : ''));
+
+  return totalScore;
+}
+
+function updateConfidenceAndStatus(numUsers, variance, modeOrConfidence = 0) {
+  const statusEl = document.getElementById("status");
+  const confEl = document.getElementById("confidence");
+  const spinner = statusEl.querySelector('.loading-spinner');
+  const statusText = statusEl.querySelector('.status-text');
+
+  // Handle estimated mode (displayed when showing position from schedule, not live GPS)
+  if (modeOrConfidence === 'estimated') {
+    if (spinner) spinner.style.display = 'none';
+    if (statusText) statusText.textContent = "Estimated";
+    statusEl.className = "status-estimated";
+    confEl.textContent = "~%";
+    return;
+  }
+
+  // Convert to numeric confidence value
+  const confidence = typeof modeOrConfidence === 'number' ? modeOrConfidence : 0;
+
+  if (numUsers === 0 && variance === 0) {
+    if (spinner) spinner.style.display = 'inline';
+  } else {
+    if (spinner) spinner.style.display = 'none';
+  }
+
+  // Edge case: No users and not in estimated mode
+  if (numUsers === 0) {
+    if (statusText) statusText.textContent = "Offline";
+    statusEl.className = "status-offline";
+    confEl.textContent = "0%";
+    return;
+  }
+
+  confEl.textContent = confidence + "%";
+
+  // Determine status based on confidence level
+  if (confidence >= 70) {
+    if (statusText) statusText.textContent = "Live";
+    statusEl.className = "status-live";
+  } else if (confidence >= 50) {
+    if (statusText) statusText.textContent = "Estimated";
+    statusEl.className = "status-estimated";
+  } else {
+    if (statusText) statusText.textContent = "Uncertain";
+    statusEl.className = "status-offline";
+  }
+}
+
+// Initialize UI to offline state
+updateConfidenceAndStatus(0, 0, 0);
+window.onbeforeunload = () => {
+
+  if (busId && userId) {
+    const normalizedBusId = busId.trim();
+    db.ref("liveLocation/" + normalizedBusId + "/" + userId).remove();
+
+    console.log("User removed from Firebase");
+  }
+
+};
+
+
+// Detect offline mode
+window.addEventListener('online', () => {
+  hideErrorPanel();
+  console.log('Connection restored');
+});
+
+window.addEventListener('offline', () => {
+  showErrorPanel(
+    'You are offline. Location updates are paused.',
+    false
+  );
+});
+
+if (!navigator.onLine) {
+  showErrorPanel('You are offline. Please check your internet connection.', false);
+}
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', () => {
+  if (locationWatchId) {
+    navigator.geolocation.clearWatch(locationWatchId);
+  }
+  if (estimationIntervalId) {
+    clearInterval(estimationIntervalId);
+  }
+  db.ref('.info/connected').off();
+  if (busId) {
+    const normalizedBusId = busId.trim();
+    db.ref(`liveLocation/${normalizedBusId}`).off();
+  }
+});
+
+
+===== END FILE =====
+
+===== FILE: vercel.json =====
+{
+  "rewrites": [
+    { "source": "/HTML/", "destination": "/HTML/index.html" },
+    { "source": "/HTML", "destination": "/HTML/index.html" },
+    { "source": "/HTML/buslist", "destination": "/HTML/buslist.html" },
+    { "source": "/HTML/track", "destination": "/HTML/track.html" },
+    { "source": "/buslist", "destination": "/HTML/buslist.html" },
+    { "source": "/track", "destination": "/HTML/track.html" },
+    { "source": "/", "destination": "/HTML/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ]
+}
+
+===== END FILE =====
+

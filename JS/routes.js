@@ -54,8 +54,7 @@ const ROUTES = {
 // Helper: Convert time string or Date to minutes since midnight
 function parseMinutes(time) {
   if (time instanceof Date) {
-    // Add seconds and milliseconds as fractions of a minute for smooth continuous movement
-    return time.getHours() * 60 + time.getMinutes() + (time.getSeconds() / 60) + (time.getMilliseconds() / 60000);
+    return time.getHours() * 60 + time.getMinutes();
   }
   if (typeof time === 'string') {
     const parts = time.split(':');
@@ -65,7 +64,7 @@ function parseMinutes(time) {
 }
 
 // Main function: Get estimated bus position along route at given time
-window.getBusPosition = function (routeId, currentTime) {
+window.getBusPosition = function(routeId, currentTime) {
   const route = ROUTES[routeId];
   if (!route) {
     return null;
@@ -91,11 +90,13 @@ window.getBusPosition = function (routeId, currentTime) {
     };
   }
 
-  // Edge case: after last stop — bus is no longer running. Return null so the map
-  // does NOT fall back to the originating city (e.g. Jaipur) for the rest of the day.
-  // The caller (updateEstimatedPosition) handles null gracefully.
+  // Edge case: after last stop
   if (currentMinutes >= scheduleMinutes[scheduleMinutes.length - 1]) {
-    return null;
+    return {
+      lat: stops[stops.length - 1].lat,
+      lng: stops[stops.length - 1].lng,
+      stopName: stops[stops.length - 1].name
+    };
   }
 
   // Find the segment: scheduleMinutes[i] <= currentMinutes < scheduleMinutes[i+1]

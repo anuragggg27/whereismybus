@@ -316,20 +316,16 @@ function updateEstimatedPosition() {
 
   console.log(`Estimated position for ${targetId}: ${estimatedPos.stopName} (${estimatedPos.lat}, ${estimatedPos.lng})`);
 
-  // ✅ FIX: Only update the marker from estimated data if we do NOT have live GPS data.
-  // Previously this ran unconditionally every 10 seconds, silently overriding real GPS coordinates.
+  busMarker.setLatLng([estimatedPos.lat, estimatedPos.lng]);
+
+  // Update popup with stop name
+  const popupText = `${targetId}<br>📍 ${estimatedPos.stopName}`;
+  busMarker.bindPopup(popupText);
+
+  // Update confidence to show this is estimated (only if we don't have live GPS data)
   if (currentPositionSource !== 'live') {
-    busMarker.setLatLng([estimatedPos.lat, estimatedPos.lng]);
-
-    // Update popup with stop name
-    const popupText = `${targetId}<br>📍 ${estimatedPos.stopName}`;
-    busMarker.bindPopup(popupText);
-
     currentPositionSource = 'estimated';
     updateConfidenceAndStatus(0, 0, 'estimated');
-    debugLog(`🗓️ Estimated position applied (no live GPS): ${estimatedPos.stopName} (${estimatedPos.lat}, ${estimatedPos.lng})`);
-  } else {
-    debugLog(`⏭️ Skipping estimated position update — live GPS is active. Current source: ${currentPositionSource}`);
   }
 }
 
@@ -395,10 +391,19 @@ if (busId) {
         console.log("Valid locations:", recentLocations.length);
 
         if (recentLocations.length === 0) {
-          debugLog("⚠️ [STALE DATA] No recent live locations (all older than 2 min). Resetting source to offline.");
-          console.log("No recent live locations, resetting to offline/estimated");
-          // Reset source so estimated positioning can take over again
-          currentPositionSource = 'offline';
+          // No live GPS data - keep using estimated position
+          console.log("No recent live locations, keeping estimated position");
+          // Don't reset confidence here - keep estimated or offline state
+          // The updateEstimatedPosition() interval will handle showing estimated status
+
+          // Restart the estimation interval if it was stopped
+          if (busId && ROUTES) {
+            const normalizedBusId = busId.trim();
+            if ((ROUTES[normalizedBusId] || ROUTES[busId]) && !estimationIntervalId) {
+              estimationIntervalId = setInterval(updateEstimatedPosition, 10000);
+            }
+          }
+
           showNoDataMessage();
           return;
         }
@@ -445,6 +450,15 @@ if (busId) {
         const avgLng = sumLng / totalWeight;
 
         debugLog("📍 Calculated weighted position: " + avgLat + ", " + avgLng);
+        console.log("Weighted position:", avgLat, avgLng, "Total weight:", totalWeight);
+
+        if (!Number.isFinite(totalWeight) || !Number.isFinite(avgLat) || !Number.isFinite(avgLng)) {
+          // Invalid calculation - revert to estimated position state
+          console.log("❌ Invalid calculation result, reverting to estimated position");
+          currentPositionSource = 'estimated';
+          updateConfidenceAndStatus(0, 0, 'estimated');
+          return;
+        }
 
         const lats = recentLocations.map(loc => loc.lat);
         const lngs = recentLocations.map(loc => loc.lng);
@@ -460,16 +474,10 @@ if (busId) {
         debugLog("🎯 Updating marker and confidence. Current source: live, Confidence: " + confidence);
         updateConfidenceAndStatus(recentLocations.length, totalVariance, confidence);
 
-        console.log("Weighted position:", avgLat, avgLng, "Total weight:", totalWeight);
-
-        if (!Number.isFinite(totalWeight) || !Number.isFinite(avgLat) || !Number.isFinite(avgLng)) {
-          // Invalid calculation - keep it as offline, don't mark as 'estimated' since
-          // we already set 'live' above which could cause a race with updateEstimatedPosition
-          console.log("❌ Invalid calculation result, keeping source as offline");
-          debugLog("❌ [CALC ERROR] Invalid weighted position — NaN detected. Source reset to offline.");
-          currentPositionSource = 'offline';
-          updateConfidenceAndStatus(0, 0);
-          return;
+        // Stop the estimation interval since we have live data
+        if (estimationIntervalId) {
+          clearInterval(estimationIntervalId);
+          estimationIntervalId = null;
         }
 
         debugLog("🎯 Setting bus marker to: [" + avgLat + ", " + avgLng + "]");
@@ -623,8 +631,9 @@ joinBtn.addEventListener("click", () => {
     return;
   }
 
-  // ✅ FIX: Removed shadowed `const busId` re-declaration — use the outer busId already parsed from URL
-  debugLog("📍 Bus ID for this click (outer scope): " + busId);
+  const params = new URLSearchParams(window.location.search);
+  const busId = params.get("bus");
+  debugLog("📍 Bus ID for this click: " + busId);
 
   if (!busId) {
     debugLog("❌ No bus ID provided");
@@ -643,48 +652,27 @@ joinBtn.addEventListener("click", () => {
 
     locationWatchId = navigator.geolocation.watchPosition(
       (pos) => {
-        // ✅ LOG STAGE 1: Raw GPS coordinates received from device
-        const rawLat = pos.coords.latitude;
-        const rawLng = pos.coords.longitude;
-        const rawAccuracy = pos.coords.accuracy || 50;
-        debugLog(`📡 [RAW GPS] lat=${rawLat}, lng=${rawLng}, accuracy=${rawAccuracy}m`);
-        console.log(`📡 [RAW GPS] lat=${rawLat}, lng=${rawLng}, accuracy=${rawAccuracy}m`);
-
+        debugLog("📡 GPS position received: " + pos.coords.latitude + ", " + pos.coords.longitude);
         retryCount = 0;
         hideErrorPanel();
 
-        const lat = rawLat;
-        const lng = rawLng;
-        const accuracy = rawAccuracy;
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const accuracy = pos.coords.accuracy || 50;
         const time = Date.now();
 
         const now = Date.now();
         if (now - lastUpdateTime < UPDATE_INTERVAL) {
           console.log("⏱️ Rate limiting: Skipping this update (too soon)");
-          debugLog(`⏱️ [RATE LIMITED] Skipping GPS update — too soon since last write (${now - lastUpdateTime}ms < ${UPDATE_INTERVAL}ms)`);
           return;
         }
         lastUpdateTime = now;
 
-        // ✅ LOG STAGE 2: Coordinates stored in state (payload)
-        lastPositionPayload = { lat, lng, accuracy, time };
-        debugLog(`💾 [STATE STORED] lat=${lat}, lng=${lng}, accuracy=${accuracy}m, time=${time}`);
-        console.log(`💾 [STATE STORED] payload=`, lastPositionPayload);
+        debugLog("🚀 Sending to Firebase: " + lat + ", " + lng + ", accuracy: " + accuracy);
 
         joinBtn.innerText = "Sharing Location ✓";
 
-        // ✅ IMMEDIATELY UPDATE MARKER LOCALLY
-        // Don't wait for Firebase round-trip to show the user their own location, 
-        // to avoid marker being stuck at initial route start (e.g. Jaipur) in test environments.
-        currentPositionSource = 'live';
-        busMarker.setLatLng([lat, lng]);
-        map.panTo([lat, lng]);
-        debugLog(`🎯 [LOCAL UPDATE] Marker moved to real GPS: lat=${lat}, lng=${lng}`);
-
-        // ✅ LOG STAGE 3: Coordinates being sent to Firebase (which drives the map for others)
-        debugLog(`🚀 [FIREBASE WRITE] Sending lat=${lat}, lng=${lng} to Firebase path: liveLocation/${busId.trim()}/${userId}`);
-        console.log(`🚀 [FIREBASE WRITE] lat=${lat}, lng=${lng}`);
-
+        lastPositionPayload = { lat, lng, accuracy, time };
         writeRetryCount = 0;
         writeLocationWithRetry(lastPositionPayload);
       },
@@ -777,7 +765,7 @@ function calculateConfidenceScore(locations, variance) {
   // Factor 3: Data Freshness (all points within 2min = full score, older = reduced)
   // Max age of 120 seconds gets 35 pts, older data = lower score
   const maxAge = Math.max(...locations.map(loc => loc.age || 0));
-  const freshnessScore = Math.max(0, 35 - (maxAge / 120000) * 35);
+  const freshnessScore = Math.max(0, 35 - (maxAge / 120) * 35);
 
   // Factor 4: Data Clustering/Variance (low variance = good agreement)
   // Variance < 0.001 = 30 pts, Variance > 0.1 = 5 pts
